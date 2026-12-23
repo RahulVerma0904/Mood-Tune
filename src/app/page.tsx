@@ -41,7 +41,7 @@ export default function HomePage() {
             Find music that matches your mood.
           </h1>
           <p className="mt-3 text-base text-zinc-300 sm:text-lg">
-            Search songs, artists, and albums on Spotify, or pick a mood below
+            Search songs, artists, and albums on Mood tune, or pick a mood below
             to start listening and build your own browser-saved playlists.
           </p>
 
