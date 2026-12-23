@@ -17,7 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-[#09090b] text-zinc-100">
         <MoodTunesProvider>
           <Navbar />
-          <main className="w-full flex-1 px-4 pt-6 pb-12 sm:px-6">
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-12">
             {children}
           </main>
           <AddToPlaylistDialog />
