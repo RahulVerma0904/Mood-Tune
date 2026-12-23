@@ -78,29 +78,29 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="moods-heading">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-          <div>
+      <section aria-labelledby="moods-heading" className="w-full max-w-sm">
+        <div className="mb-4 flex flex-col gap-1">
+          <div className="flex items-center justify-between gap-2">
             <h2
               id="moods-heading"
               className="text-xl font-bold tracking-tight text-white sm:text-2xl"
             >
               Browse by Mood
             </h2>
-            <p className="text-sm text-zinc-400">
-              Click any mood to search matching songs and shift the site theme.
-            </p>
+            <Link
+              href="/playlists"
+              className="text-xs font-medium underline underline-offset-4 transition hover:text-white"
+              style={{ color: "var(--mood-accent)" }}
+            >
+              My Playlists &rarr;
+            </Link>
           </div>
-          <Link
-            href="/playlists"
-            className="text-sm font-medium underline underline-offset-4 transition hover:text-white"
-            style={{ color: "var(--mood-accent)" }}
-          >
-            Go to My Playlists &rarr;
-          </Link>
+          <p className="text-sm text-zinc-400">
+            Pick a mood to search matching songs.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex flex-col gap-3">
           {MOODS.map((mood) => {
             const isSelected = activeMood === mood.id;
             return (
@@ -108,7 +108,7 @@ export default function HomePage() {
                 key={mood.id}
                 type="button"
                 onClick={() => handleMoodClick(mood)}
-                className={`group flex flex-col justify-between rounded-2xl border bg-transparent p-5 text-left transition duration-200 hover:-translate-y-0.5 ${
+                className={`group flex items-center gap-4 rounded-2xl border bg-transparent p-3.5 text-left transition duration-200 hover:translate-x-1 ${
                   isSelected
                     ? ""
                     : "border-zinc-700/50 hover:border-zinc-500/80"
@@ -119,28 +119,28 @@ export default function HomePage() {
                     : undefined
                 }
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className="flex h-11 w-11 items-center justify-center rounded-xl text-2xl"
-                    style={{
-                      backgroundColor: `${mood.accent}22`,
-                      border: `1px solid ${mood.accent}55`,
-                    }}
-                    aria-hidden="true"
-                  >
-                    {mood.emoji}
-                  </span>
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: mood.accent }}
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="mt-4">
-                  <h3 className="text-lg font-semibold text-white">
-                    {mood.label}
-                  </h3>
-                  <p className="mt-1 text-sm text-zinc-400">
+                <span
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-2xl"
+                  style={{
+                    backgroundColor: `${mood.accent}22`,
+                    border: `1px solid ${mood.accent}55`,
+                  }}
+                  aria-hidden="true"
+                >
+                  {mood.emoji}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-base font-semibold text-white">
+                      {mood.label}
+                    </h3>
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: mood.accent }}
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-zinc-400">
                     {mood.description}
                   </p>
                 </div>
