@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { MoodTunesProvider } from "@/context/MoodTunesContext";
 import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
 import { PersistentPlayer } from "@/components/PersistentPlayer";
 import { AddToPlaylistDialog } from "@/components/AddToPlaylistDialog";
 
@@ -21,7 +20,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-12">
             {children}
           </main>
-          <Footer />
           <AddToPlaylistDialog />
           <PersistentPlayer />
         </MoodTunesProvider>
