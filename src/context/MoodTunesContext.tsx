@@ -63,8 +63,11 @@ export function MoodTunesProvider({
     useState<SavedTrack | null>(null);
 
   useEffect(() => {
-    setPlaylists(loadPlaylistsFromStorage());
-    setPlaylistsLoaded(true);
+    const id = window.setTimeout(() => {
+      setPlaylists(loadPlaylistsFromStorage());
+      setPlaylistsLoaded(true);
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
 
   useEffect(() => {

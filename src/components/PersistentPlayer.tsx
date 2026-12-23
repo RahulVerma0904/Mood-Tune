@@ -34,8 +34,12 @@ export function PersistentPlayer() {
   const controllerRef = useRef<SpotifyEmbedController | null>(null);
   const apiRef = useRef<SpotifyIFrameAPI | null>(null);
   const currentUriRef = useRef<string | null>(null);
-  const [minimized, setMinimized] = useState(false);
-  const [apiReady, setApiReady] = useState(false);
+  const [minimizedForUri, setMinimizedForUri] = useState<string | null>(null);
+  const [apiReady, setApiReady] = useState(
+    () => typeof window !== "undefined" && Boolean(window.__spotifyIFrameAPI)
+  );
+  const minimized =
+    Boolean(currentMedia) && minimizedForUri === currentMedia?.uri;
 
   const initOrUpdateController = (uri: string) => {
     const api = apiRef.current;
@@ -65,7 +69,6 @@ export function PersistentPlayer() {
   useEffect(() => {
     if (window.__spotifyIFrameAPI) {
       apiRef.current = window.__spotifyIFrameAPI;
-      setApiReady(true);
     }
 
     window.onSpotifyIframeApiReady = (IFrameAPI) => {
@@ -86,7 +89,6 @@ export function PersistentPlayer() {
   useEffect(() => {
     if (!currentMedia) return;
     currentUriRef.current = currentMedia.uri;
-    setMinimized(false);
     if (apiReady) {
       initOrUpdateController(currentMedia.uri);
     }
@@ -154,7 +156,11 @@ export function PersistentPlayer() {
                   </a>
                   <button
                     type="button"
-                    onClick={() => setMinimized((prev) => !prev)}
+                    onClick={() =>
+                      setMinimizedForUri((prev) =>
+                        prev === currentMedia.uri ? null : currentMedia.uri
+                      )
+                    }
                     className="rounded-full border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-500 hover:text-white"
                     aria-expanded={!minimized}
                   >

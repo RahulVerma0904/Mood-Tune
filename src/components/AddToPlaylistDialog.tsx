@@ -25,16 +25,13 @@ export function AddToPlaylistDialog() {
     if (!dialog) return;
 
     if (playlistModalTrack) {
-      setNewMood(activeMood ?? "chill");
-      setNewName("");
-      setFeedback(null);
       if (!dialog.open) {
         dialog.showModal();
       }
     } else if (dialog.open) {
       dialog.close();
     }
-  }, [playlistModalTrack, activeMood]);
+  }, [playlistModalTrack]);
 
   // Light-dismiss fallback for browsers without native closedby="any"
   useEffect(() => {
@@ -73,6 +70,9 @@ export function AddToPlaylistDialog() {
     if (dialogRef.current) {
       dialogRef.current.returnValue = "";
     }
+    setNewName("");
+    setFeedback(null);
+    setNewMood(activeMood ?? "chill");
     closeAddToPlaylistModal();
   };
 
