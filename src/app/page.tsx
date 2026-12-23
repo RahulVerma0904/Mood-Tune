@@ -43,10 +43,6 @@ export default function HomePage() {
           <h1 className="whitespace-nowrap text-[clamp(1.1rem,3.8vw,3rem)] font-bold tracking-tight text-white">
             Find music that matches your mood.
           </h1>
-          <p className="mt-3 text-base text-zinc-300 sm:text-lg">
-            Search songs, artists, and albums on Mood tune, or pick a mood below
-            to start listening and build your own browser-saved playlists.
-          </p>
 
           <form
             onSubmit={handleSearch}
