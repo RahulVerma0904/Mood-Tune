@@ -32,7 +32,7 @@ export default function HomePage() {
     <>
       <Hero3DScene />
       <div className="relative z-10 flex flex-col gap-10">
-        <section className="relative overflow-hidden rounded-3xl border border-zinc-700/40 bg-transparent p-6 sm:p-10">
+        <section className="relative py-2">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full opacity-20 blur-3xl transition-colors duration-500"
