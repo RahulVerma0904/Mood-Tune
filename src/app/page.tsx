@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { MOODS } from "@/lib/moods";
@@ -11,15 +11,6 @@ import { Hero3DScene } from "@/components/Hero3DScene";
 export default function HomePage() {
   const router = useRouter();
   const { setActiveMood, activeMood } = useMoodTunes();
-  const [query, setQuery] = useState("");
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = query.trim();
-    if (!trimmed) return;
-    setActiveMood(null);
-    router.push(`/search?q=${encodeURIComponent(trimmed)}&type=all`);
-  };
 
   const handleMoodClick = (mood: MoodConfig) => {
     setActiveMood(mood.id);
@@ -31,54 +22,8 @@ export default function HomePage() {
   return (
     <>
       <Hero3DScene />
-      <div className="relative z-10 flex flex-col gap-10">
-        <section className="relative overflow-hidden rounded-3xl border border-zinc-800/80 bg-zinc-950/65 p-6 backdrop-blur-md sm:p-10">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full opacity-20 blur-3xl transition-colors duration-500"
-          style={{ backgroundColor: "var(--mood-accent)" }}
-        />
-
-        <div className="relative max-w-4xl">
-          <h1 className="whitespace-nowrap text-[clamp(1.1rem,3.8vw,3rem)] font-bold tracking-tight text-white">
-            Find music that matches your mood.
-          </h1>
-          <p className="mt-3 text-base text-zinc-300 sm:text-lg">
-            Search songs, artists, and albums on Mood tune, or pick a mood below
-            to start listening and build your own browser-saved playlists.
-          </p>
-
-          <form
-            onSubmit={handleSearch}
-            role="search"
-            className="mt-6 flex flex-col gap-3 sm:flex-row"
-          >
-            <label htmlFor="home-search-input" className="sr-only">
-              Search songs, artists, or albums
-            </label>
-            <input
-              id="home-search-input"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search songs, artists, or albums..."
-              className="flex-1 rounded-2xl border border-zinc-700 bg-zinc-900/90 px-4 py-3 text-base text-white placeholder-zinc-400 transition focus:border-zinc-400 focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="rounded-2xl px-6 py-3 text-base font-semibold transition hover:opacity-90"
-              style={{
-                backgroundColor: "var(--mood-accent)",
-                color: "var(--mood-accent-text)",
-              }}
-            >
-              Search
-            </button>
-          </form>
-        </div>
-      </section>
-
-      <section aria-labelledby="moods-heading">
+      <div className="relative z-10 flex flex-col gap-10 pt-56 sm:pt-72">
+        <section aria-labelledby="moods-heading">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2
