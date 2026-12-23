@@ -37,13 +37,7 @@ export default function HomePage() {
         />
 
         <div className="relative max-w-4xl">
-          <p
-            className="inline-flex items-center gap-2 rounded-full border border-zinc-700/80 bg-zinc-900/90 px-3 py-1 text-xs font-semibold uppercase tracking-wider"
-            style={{ color: "var(--mood-accent)" }}
-          >
-            Spotify-Powered Discovery
-          </p>
-          <h1 className="mt-4 whitespace-nowrap text-[clamp(1.1rem,3.8vw,3rem)] font-bold tracking-tight text-white">
+          <h1 className="whitespace-nowrap text-[clamp(1.1rem,3.8vw,3rem)] font-bold tracking-tight text-white">
             Find music that matches your mood.
           </h1>
           <p className="mt-3 text-base text-zinc-300 sm:text-lg">
