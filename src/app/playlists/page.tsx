@@ -55,7 +55,7 @@ export default function PlaylistsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
       <section className="flex flex-col gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 sm:p-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">

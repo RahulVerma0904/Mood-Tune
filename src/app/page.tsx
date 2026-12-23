@@ -31,19 +31,19 @@ export default function HomePage() {
   return (
     <>
       <Hero3DScene />
-      <div className="relative z-10 flex flex-col gap-10">
-        <section className="relative py-2">
+      <div className="relative z-10 flex w-full max-w-md flex-col gap-8">
+        <section className="relative py-1">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full opacity-20 blur-3xl transition-colors duration-500"
           style={{ backgroundColor: "var(--mood-accent)" }}
         />
 
-        <div className="relative max-w-4xl">
-          <h1 className="whitespace-nowrap text-[clamp(1.1rem,3.8vw,3rem)] font-bold tracking-tight text-white">
+        <div className="relative">
+          <h1 className="whitespace-nowrap text-[clamp(1.05rem,2.1vw,1.5rem)] font-bold tracking-tight text-white">
             Find music that matches your mood.
           </h1>
-          <p className="mt-3 text-base text-zinc-300 sm:text-lg">
+          <p className="mt-2 text-sm text-zinc-300">
             Search songs, artists, and albums on Mood tune, or pick a mood below
             to start listening and build your own browser-saved playlists.
           </p>
@@ -51,7 +51,7 @@ export default function HomePage() {
           <form
             onSubmit={handleSearch}
             role="search"
-            className="mt-6 flex flex-col gap-3 sm:flex-row"
+            className="mt-4 flex flex-col gap-2.5 sm:flex-row"
           >
             <label htmlFor="home-search-input" className="sr-only">
               Search songs, artists, or albums
@@ -62,11 +62,11 @@ export default function HomePage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search songs, artists, or albums..."
-              className="flex-1 rounded-2xl border border-zinc-700/60 bg-transparent px-4 py-3 text-base text-white placeholder-zinc-300 transition focus:border-zinc-300 focus:outline-none"
+              className="flex-1 rounded-xl border border-zinc-700/60 bg-transparent px-3.5 py-2.5 text-sm text-white placeholder-zinc-300 transition focus:border-zinc-300 focus:outline-none"
             />
             <button
               type="submit"
-              className="rounded-2xl px-6 py-3 text-base font-semibold transition hover:opacity-90"
+              className="rounded-xl px-5 py-2.5 text-sm font-semibold transition hover:opacity-90"
               style={{
                 backgroundColor: "var(--mood-accent)",
                 color: "var(--mood-accent-text)",
@@ -78,7 +78,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="moods-heading" className="w-full max-w-sm">
+      <section aria-labelledby="moods-heading" className="w-full">
         <div className="mb-4 flex flex-col gap-1">
           <div className="flex items-center justify-between gap-2">
             <h2
