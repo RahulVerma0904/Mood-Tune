@@ -22,7 +22,7 @@ export default function PlaylistsPage() {
   } = useMoodTunes();
 
   const [newName, setNewName] = useState("");
-  const [newMood, setNewMood] = useState<MoodId>("chill");
+  const [newMood, setNewMood] = useState<MoodId>("happy");
   const [filterMood, setFilterMood] = useState<MoodId | "all">("all");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");

@@ -17,7 +17,7 @@ export function AddToPlaylistDialog() {
 
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [newName, setNewName] = useState("");
-  const [newMood, setNewMood] = useState<MoodId>(activeMood ?? "chill");
+  const [newMood, setNewMood] = useState<MoodId>(activeMood ?? "happy");
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
@@ -72,7 +72,7 @@ export function AddToPlaylistDialog() {
     }
     setNewName("");
     setFeedback(null);
-    setNewMood(activeMood ?? "chill");
+    setNewMood(activeMood ?? "happy");
     closeAddToPlaylistModal();
   };
 

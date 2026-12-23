@@ -1,12 +1,4 @@
-export type MoodId =
-  | "happy"
-  | "sad"
-  | "romantic"
-  | "chill"
-  | "workout"
-  | "focus"
-  | "party"
-  | "sleep";
+export type MoodId = "happy" | "sad" | "romantic" | "gym";
 
 export interface MoodConfig {
   id: MoodId;

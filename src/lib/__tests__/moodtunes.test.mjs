@@ -8,18 +8,9 @@ import {
   toSavedTrack,
 } from "../playlistStorage.ts";
 
-test("MOODS contains all 8 required moods", () => {
+test("MOODS contains all 4 required moods", () => {
   const labels = MOODS.map((m) => m.label);
-  assert.deepEqual(labels, [
-    "Happy",
-    "Sad",
-    "Romantic",
-    "Chill",
-    "Workout",
-    "Focus",
-    "Party",
-    "Sleep",
-  ]);
+  assert.deepEqual(labels, ["Happy", "Sad", "Romantic", "Gym"]);
   for (const mood of MOODS) {
     assert.equal(isMoodId(mood.id), true);
     assert.ok(mood.searchQuery.length > 0);
@@ -73,9 +64,9 @@ test("formatDuration formats milliseconds as m:ss", () => {
 });
 
 test("createPlaylistRecord creates valid playlist", () => {
-  const pl = createPlaylistRecord("  Late Night  ", "chill");
+  const pl = createPlaylistRecord("  Late Night  ", "gym");
   assert.equal(pl.name, "Late Night");
-  assert.equal(pl.mood, "chill");
+  assert.equal(pl.mood, "gym");
   assert.deepEqual(pl.tracks, []);
   assert.ok(pl.id.length > 0);
 });

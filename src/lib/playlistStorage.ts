@@ -4,11 +4,7 @@ const VALID_MOOD_IDS = new Set<string>([
   "happy",
   "sad",
   "romantic",
-  "chill",
-  "workout",
-  "focus",
-  "party",
-  "sleep",
+  "gym",
 ]);
 
 export const PLAYLISTS_STORAGE_KEY = "moodtunes_playlists_v1";
