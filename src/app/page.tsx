@@ -6,6 +6,7 @@ import Link from "next/link";
 import { MOODS } from "@/lib/moods";
 import { useMoodTunes } from "@/context/MoodTunesContext";
 import { MoodConfig } from "@/lib/types";
+import { Hero3DScene } from "@/components/Hero3DScene";
 
 export default function HomePage() {
   const router = useRouter();
@@ -28,8 +29,10 @@ export default function HomePage() {
   };
 
   return (
-    <div className="flex flex-col gap-10">
-      <section className="relative overflow-hidden rounded-3xl border border-zinc-800/90 bg-gradient-to-br from-zinc-900 via-zinc-950 to-zinc-950 p-6 sm:p-10">
+    <>
+      <Hero3DScene />
+      <div className="relative z-10 flex flex-col gap-10">
+        <section className="relative overflow-hidden rounded-3xl border border-zinc-800/80 bg-zinc-950/65 p-6 backdrop-blur-md sm:p-10">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full opacity-20 blur-3xl transition-colors duration-500"
@@ -147,5 +150,6 @@ export default function HomePage() {
         </div>
       </section>
     </div>
+    </>
   );
 }
