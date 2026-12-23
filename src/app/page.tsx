@@ -32,7 +32,7 @@ export default function HomePage() {
     <>
       <Hero3DScene />
       <div className="relative z-10 flex flex-col gap-10">
-        <section className="relative overflow-hidden rounded-3xl border border-zinc-800/80 bg-zinc-950/65 p-6 backdrop-blur-md sm:p-10">
+        <section className="relative overflow-hidden rounded-3xl border border-zinc-700/60 bg-zinc-950/30 p-6 backdrop-blur-[3px] sm:p-10">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full opacity-20 blur-3xl transition-colors duration-500"
@@ -62,7 +62,7 @@ export default function HomePage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search songs, artists, or albums..."
-              className="flex-1 rounded-2xl border border-zinc-700 bg-zinc-900/90 px-4 py-3 text-base text-white placeholder-zinc-400 transition focus:border-zinc-400 focus:outline-none"
+              className="flex-1 rounded-2xl border border-zinc-700/80 bg-zinc-950/45 px-4 py-3 text-base text-white placeholder-zinc-400 backdrop-blur-sm transition focus:border-zinc-400 focus:outline-none"
             />
             <button
               type="submit"
@@ -108,10 +108,10 @@ export default function HomePage() {
                 key={mood.id}
                 type="button"
                 onClick={() => handleMoodClick(mood)}
-                className={`group flex flex-col justify-between rounded-2xl border p-5 text-left transition duration-200 hover:-translate-y-0.5 ${
+                className={`group flex flex-col justify-between rounded-2xl border p-5 text-left backdrop-blur-[3px] transition duration-200 hover:-translate-y-0.5 ${
                   isSelected
-                    ? "bg-zinc-900"
-                    : "border-zinc-800 bg-zinc-900/60 hover:border-zinc-600 hover:bg-zinc-900"
+                    ? "bg-zinc-950/55"
+                    : "border-zinc-800/70 bg-zinc-950/35 hover:border-zinc-600/80 hover:bg-zinc-950/55"
                 }`}
                 style={
                   isSelected

@@ -591,7 +591,7 @@ export function Hero3DScene() {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-65"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-90"
     />
   );
 }
