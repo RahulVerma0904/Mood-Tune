@@ -1,4 +1,4 @@
-import { MoodConfig, MoodId } from "./types";
+import type { MoodConfig, MoodId } from "./types";
 
 export const MOODS: MoodConfig[] = [
   {

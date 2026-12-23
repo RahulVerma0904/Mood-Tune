@@ -1,5 +1,15 @@
-import { MoodId, Playlist, SavedTrack, TrackItem } from "./types";
-import { isMoodId } from "./moods";
+import type { MoodId, Playlist, SavedTrack, TrackItem } from "./types";
+
+const VALID_MOOD_IDS = new Set<string>([
+  "happy",
+  "sad",
+  "romantic",
+  "chill",
+  "workout",
+  "focus",
+  "party",
+  "sleep",
+]);
 
 export const PLAYLISTS_STORAGE_KEY = "moodtunes_playlists_v1";
 
@@ -28,7 +38,8 @@ export function loadPlaylistsFromStorage(): Playlist[] {
         Boolean(item) &&
         typeof item.id === "string" &&
         typeof item.name === "string" &&
-        isMoodId(item.mood) &&
+        typeof item.mood === "string" &&
+        VALID_MOOD_IDS.has(item.mood) &&
         Array.isArray(item.tracks)
     );
   } catch {
