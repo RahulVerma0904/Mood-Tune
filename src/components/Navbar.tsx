@@ -25,17 +25,27 @@ export function Navbar() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <Link
           href="/"
-          className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white"
+          className="group flex items-center gap-2.5 text-lg font-bold tracking-tight text-white"
         >
           <span
             aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-sm font-black"
+            className="flex h-9 w-9 items-center justify-center rounded-xl shadow-sm transition-transform duration-200 group-hover:scale-105"
             style={{
               backgroundColor: "var(--mood-accent)",
               color: "var(--mood-accent-text)",
             }}
           >
-            ♪
+            <svg
+              viewBox="0 0 24 24"
+              className="h-5 w-5"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect x="3.5" y="10" width="2.5" height="6" rx="1.25" fill="currentColor" />
+              <rect x="8" y="6" width="2.5" height="12" rx="1.25" fill="currentColor" />
+              <rect x="12.5" y="4" width="2.5" height="16" rx="1.25" fill="currentColor" />
+              <rect x="17" y="8" width="2.5" height="9" rx="1.25" fill="currentColor" />
+            </svg>
           </span>
           <span>MoodTunes</span>
         </Link>
