@@ -27,6 +27,7 @@ interface MoodTunesContextValue {
   setActiveMood: (mood: MoodId | null) => void;
   currentMedia: PlayableMedia | null;
   playMedia: (media: PlayableMedia) => void;
+  stopMedia: () => void;
   playlists: Playlist[];
   playlistsLoaded: boolean;
   createPlaylist: (name: string, mood: MoodId) => Playlist;
@@ -94,6 +95,10 @@ export function MoodTunesProvider({
 
   const playMedia = useCallback((media: PlayableMedia) => {
     setCurrentMedia(media);
+  }, []);
+
+  const stopMedia = useCallback(() => {
+    setCurrentMedia(null);
   }, []);
 
   const createPlaylist = useCallback((name: string, mood: MoodId) => {
@@ -194,6 +199,7 @@ export function MoodTunesProvider({
       setActiveMood,
       currentMedia,
       playMedia,
+      stopMedia,
       playlists,
       playlistsLoaded,
       createPlaylist,
@@ -212,6 +218,7 @@ export function MoodTunesProvider({
       setActiveMood,
       currentMedia,
       playMedia,
+      stopMedia,
       playlists,
       playlistsLoaded,
       createPlaylist,

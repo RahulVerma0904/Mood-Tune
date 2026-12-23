@@ -29,7 +29,7 @@ declare global {
 }
 
 export function PersistentPlayer() {
-  const { currentMedia } = useMoodTunes();
+  const { currentMedia, stopMedia } = useMoodTunes();
   const embedContainerRef = useRef<HTMLDivElement | null>(null);
   const controllerRef = useRef<SpotifyEmbedController | null>(null);
   const apiRef = useRef<SpotifyIFrameAPI | null>(null);
@@ -100,33 +100,12 @@ export function PersistentPlayer() {
         src="https://open.spotify.com/embed/iframe-api/v1"
         strategy="afterInteractive"
       />
-      <aside
-        aria-label="Spotify Player"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-800 bg-zinc-950/95 backdrop-blur-md shadow-2xl"
-      >
-        <div className="mx-auto max-w-6xl px-4 py-2.5">
-          {!currentMedia ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 py-1 text-sm text-zinc-400">
-              <div className="flex items-center gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: "var(--mood-accent)" }}
-                />
-                <span>
-                  Pick any song, artist, or album to play it here via Spotify.
-                </span>
-              </div>
-              <a
-                href="https://open.spotify.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700 px-3 py-1 text-xs font-medium text-zinc-200 transition hover:border-zinc-500 hover:bg-zinc-900"
-              >
-                Open Spotify
-              </a>
-            </div>
-          ) : (
+      {currentMedia && (
+        <aside
+          aria-label="Spotify Player"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-800 bg-zinc-950/95 backdrop-blur-md shadow-2xl"
+        >
+          <div className="mx-auto max-w-6xl px-4 py-2.5">
             <div className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0 flex-1">
@@ -166,6 +145,19 @@ export function PersistentPlayer() {
                   >
                     {minimized ? "Expand player" : "Minimize"}
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      controllerRef.current?.destroy();
+                      controllerRef.current = null;
+                      currentUriRef.current = null;
+                      stopMedia();
+                    }}
+                    aria-label="Close player"
+                    className="rounded-full border border-zinc-700 px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-500 hover:text-white"
+                  >
+                    ✕
+                  </button>
                 </div>
               </div>
 
@@ -179,9 +171,9 @@ export function PersistentPlayer() {
                 <div ref={embedContainerRef} className="w-full" />
               </div>
             </div>
-          )}
-        </div>
-      </aside>
+          </div>
+        </aside>
+      )}
     </>
   );
 }

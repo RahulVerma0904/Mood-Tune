@@ -1,8 +1,17 @@
+"use client";
+
 import React from "react";
+import { useMoodTunes } from "@/context/MoodTunesContext";
 
 export function Footer() {
+  const { currentMedia } = useMoodTunes();
+
   return (
-    <footer className="border-t border-zinc-800/80 bg-zinc-950/70 py-6 text-center text-xs text-zinc-400">
+    <footer
+      className={`border-t border-zinc-800/80 bg-zinc-950/70 py-6 text-center text-xs text-zinc-400 ${
+        currentMedia ? "pb-52 sm:pb-56" : ""
+      }`}
+    >
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 sm:flex-row">
         <p>
           MoodTunes — Mood-driven music discovery &amp; local playlists (stored
