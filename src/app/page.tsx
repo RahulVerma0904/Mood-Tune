@@ -18,13 +18,13 @@ export default function HomePage() {
     const trimmed = query.trim();
     if (!trimmed) return;
     setActiveMood(null);
-    router.push(`/search?q=${encodeURIComponent(trimmed)}&type=all`);
+    router.push(`/search?q=${encodeURIComponent(trimmed)}&source=youtube`);
   };
 
   const handleMoodClick = (mood: MoodConfig) => {
     setActiveMood(mood.id);
     router.push(
-      `/search?q=${encodeURIComponent(mood.searchQuery)}&mood=${mood.id}&type=track`
+      `/search?q=${encodeURIComponent(mood.searchQuery)}&mood=${mood.id}&source=youtube`
     );
   };
 

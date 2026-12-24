@@ -38,8 +38,13 @@ export function PersistentPlayer() {
   const [apiReady, setApiReady] = useState(
     () => typeof window !== "undefined" && Boolean(window.__spotifyIFrameAPI)
   );
-  const minimized =
-    Boolean(currentMedia) && minimizedForUri === currentMedia?.uri;
+  const isYouTube =
+    Boolean(currentMedia) &&
+    (currentMedia?.source === "youtube" ||
+      currentMedia?.uri.startsWith("youtube:video:"));
+  const youtubeVideoId = isYouTube
+    ? currentMedia!.uri.replace("youtube:video:", "")
+    : null;
 
   const initOrUpdateController = (uri: string) => {
     const api = apiRef.current;
@@ -86,13 +91,22 @@ export function PersistentPlayer() {
     };
   }, []);
 
+  const minimized =
+    Boolean(currentMedia) && minimizedForUri === currentMedia?.uri;
+
   useEffect(() => {
     if (!currentMedia) return;
+    if (isYouTube) {
+      controllerRef.current?.destroy();
+      controllerRef.current = null;
+      currentUriRef.current = null;
+      return;
+    }
     currentUriRef.current = currentMedia.uri;
     if (apiReady) {
       initOrUpdateController(currentMedia.uri);
     }
-  }, [currentMedia, apiReady]);
+  }, [currentMedia, apiReady, isYouTube]);
 
   return (
     <>
@@ -116,8 +130,9 @@ export function PersistentPlayer() {
                     </span>
                   </p>
                   <p className="text-xs text-zinc-400">
-                    Visitors not logged in to Spotify in this browser may hear a
-                    30-second preview.
+                    {isYouTube
+                      ? "Playing via YouTube Embed."
+                      : "Visitors not logged in to Spotify in this browser may hear a 30-second preview."}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -131,7 +146,7 @@ export function PersistentPlayer() {
                       color: "var(--mood-accent-text)",
                     }}
                   >
-                    Open in Spotify
+                    {isYouTube ? "Open on YouTube" : "Open in Spotify"}
                   </a>
                   <button
                     type="button"
@@ -168,7 +183,18 @@ export function PersistentPlayer() {
                     : "w-full overflow-hidden rounded-xl bg-zinc-900"
                 }
               >
-                <div ref={embedContainerRef} className="w-full" />
+                {isYouTube && youtubeVideoId ? (
+                  <iframe
+                    key={youtubeVideoId}
+                    src={`https://www.youtube.com/embed/${youtubeVideoId}?autoplay=1&rel=0`}
+                    title={currentMedia.title}
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    allowFullScreen
+                    className="h-[180px] w-full border-0"
+                  />
+                ) : (
+                  <div ref={embedContainerRef} className="w-full" />
+                )}
               </div>
             </div>
           </div>

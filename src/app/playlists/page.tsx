@@ -366,6 +366,11 @@ export default function PlaylistsPage() {
                             onClick={() =>
                               playMedia({
                                 uri: track.uri,
+                                source:
+                                  track.source ??
+                                  (track.uri.startsWith("youtube:video:")
+                                    ? "youtube"
+                                    : "spotify"),
                                 title: track.name,
                                 subtitle: track.artistNames,
                                 imageUrl: track.imageUrl,
@@ -419,7 +424,10 @@ export default function PlaylistsPage() {
                             rel="noopener noreferrer"
                             className="ml-1 text-xs text-zinc-400 underline underline-offset-4 hover:text-[#1DB954]"
                           >
-                            Spotify
+                            {track.source === "youtube" ||
+                            track.uri.startsWith("youtube:video:")
+                              ? "YouTube"
+                              : "Spotify"}
                           </a>
                         </div>
                       </li>
