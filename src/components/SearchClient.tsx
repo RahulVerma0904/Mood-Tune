@@ -3,40 +3,21 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { MOODS, MOOD_MAP, isMoodId } from "@/lib/moods";
-import {
-  formatDuration,
-  toSavedTrack,
-  youtubeToSavedTrack,
-} from "@/lib/playlistStorage";
+import { youtubeToSavedTrack } from "@/lib/playlistStorage";
 import { useMoodTunes } from "@/context/MoodTunesContext";
-import type {
-  AlbumItem,
-  ArtistItem,
-  MediaSource,
-  SearchApiResponse,
-  SearchSectionResult,
-  TrackItem,
-  YouTubeSearchResponse,
-  YouTubeVideoItem,
-} from "@/lib/types";
-
-type TabType = "all" | "track" | "artist" | "album";
+import type { YouTubeSearchResponse, YouTubeVideoItem } from "@/lib/types";
 
 function CoverImage({
   src,
   alt,
-  rounded = "rounded-xl",
-  aspect = "aspect-square",
 }: {
   src: string | null;
   alt: string;
-  rounded?: string;
-  aspect?: string;
 }) {
   if (!src) {
     return (
       <div
-        className={`flex ${aspect} w-full items-center justify-center bg-zinc-800 text-3xl text-zinc-500 ${rounded}`}
+        className="flex aspect-video w-full items-center justify-center rounded-xl bg-zinc-800 text-3xl text-zinc-500"
         aria-hidden="true"
       >
         ♪
@@ -48,7 +29,7 @@ function CoverImage({
       src={src}
       alt={alt}
       loading="lazy"
-      className={`${aspect} w-full object-cover ${rounded}`}
+      className="aspect-video w-full rounded-xl object-cover"
     />
   );
 }
@@ -59,13 +40,6 @@ export function SearchClient() {
 
   const urlQuery = searchParams.get("q") ?? "";
   const urlMood = searchParams.get("mood");
-  const rawSource = searchParams.get("source");
-  const urlSource: MediaSource = rawSource === "spotify" ? "spotify" : "youtube";
-  const rawType = searchParams.get("type");
-  const urlType: TabType =
-    rawType === "track" || rawType === "artist" || rawType === "album"
-      ? rawType
-      : "all";
 
   const { setActiveMood, playMedia, openAddToPlaylistModal, currentMedia } =
     useMoodTunes();
@@ -77,23 +51,11 @@ export function SearchClient() {
     setInputQuery(urlQuery);
   }
 
-  // YouTube state
-  const [ytVideos, setYtVideos] = useState<YouTubeVideoItem[]>([]);
-  const [ytNextToken, setYtNextToken] = useState<string | null>(null);
-  const [ytTotal, setYtTotal] = useState(0);
-
-  // Spotify state
-  const [tracks, setTracks] = useState<SearchSectionResult<TrackItem> | null>(
-    null
-  );
-  const [artists, setArtists] =
-    useState<SearchSectionResult<ArtistItem> | null>(null);
-  const [albums, setAlbums] = useState<SearchSectionResult<AlbumItem> | null>(
-    null
-  );
-
+  const [videos, setVideos] = useState<YouTubeVideoItem[]>([]);
+  const [nextPageToken, setNextPageToken] = useState<string | null>(null);
+  const [totalResults, setTotalResults] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -105,15 +67,15 @@ export function SearchClient() {
   const fetchYouTube = useCallback(
     async (q: string, pageToken?: string, append = false) => {
       if (!q.trim()) {
-        setYtVideos([]);
-        setYtNextToken(null);
-        setYtTotal(0);
+        setVideos([]);
+        setNextPageToken(null);
+        setTotalResults(0);
         setError(null);
         return;
       }
 
       if (append) {
-        setLoadingMore("youtube");
+        setLoadingMore(true);
       } else {
         setLoading(true);
         setError(null);
@@ -132,95 +94,16 @@ export function SearchClient() {
           throw new Error(data.error || "Failed to search YouTube.");
         }
 
-        setYtVideos((prev) =>
-          append ? [...prev, ...data.items] : data.items
-        );
-        setYtNextToken(data.nextPageToken);
-        setYtTotal(data.totalResults);
+        setVideos((prev) => (append ? [...prev, ...data.items] : data.items));
+        setNextPageToken(data.nextPageToken);
+        setTotalResults(data.totalResults);
       } catch (err) {
         setError(
           err instanceof Error ? err.message : "Failed to search YouTube."
         );
       } finally {
         setLoading(false);
-        setLoadingMore(null);
-      }
-    },
-    []
-  );
-
-  const fetchSpotify = useCallback(
-    async (q: string, type: TabType, offset = 0, append = false) => {
-      if (!q.trim()) {
-        setTracks(null);
-        setArtists(null);
-        setAlbums(null);
-        setError(null);
-        return;
-      }
-
-      if (append) {
-        setLoadingMore(type);
-      } else {
-        setLoading(true);
-        setError(null);
-      }
-
-      try {
-        const res = await fetch(
-          `/api/spotify/search?q=${encodeURIComponent(q)}&type=${type}&offset=${offset}`
-        );
-        const data = (await res.json()) as SearchApiResponse & {
-          error?: string;
-        };
-
-        if (!res.ok) {
-          throw new Error(data.error || "Failed to search Spotify.");
-        }
-
-        if (append) {
-          if (data.tracks) {
-            setTracks((prev) =>
-              prev
-                ? {
-                    ...data.tracks!,
-                    items: [...prev.items, ...data.tracks!.items],
-                  }
-                : data.tracks!
-            );
-          }
-          if (data.artists) {
-            setArtists((prev) =>
-              prev
-                ? {
-                    ...data.artists!,
-                    items: [...prev.items, ...data.artists!.items],
-                  }
-                : data.artists!
-            );
-          }
-          if (data.albums) {
-            setAlbums((prev) =>
-              prev
-                ? {
-                    ...data.albums!,
-                    items: [...prev.items, ...data.albums!.items],
-                  }
-                : data.albums!
-            );
-          }
-        } else {
-          setTracks(data.tracks ?? null);
-          setArtists(data.artists ?? null);
-          setAlbums(data.albums ?? null);
-        }
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Failed to search Spotify."
-        );
-      } finally {
-        setLoading(false);
-        setLoadingMore(null);
+        setLoadingMore(false);
       }
     },
     []
@@ -229,52 +112,21 @@ export function SearchClient() {
   useEffect(() => {
     const id = window.setTimeout(() => {
       if (!urlQuery.trim()) {
-        setYtVideos([]);
-        setTracks(null);
-        setArtists(null);
-        setAlbums(null);
+        setVideos([]);
         return;
       }
-      if (urlSource === "youtube") {
-        void fetchYouTube(urlQuery);
-      } else {
-        void fetchSpotify(urlQuery, urlType, 0, false);
-      }
+      void fetchYouTube(urlQuery);
     }, 0);
     return () => window.clearTimeout(id);
-  }, [urlQuery, urlType, urlSource, fetchYouTube, fetchSpotify]);
-
-  const buildSearchUrl = (opts: {
-    q?: string;
-    source?: MediaSource;
-    type?: TabType;
-    mood?: string | null;
-  }) => {
-    const params = new URLSearchParams();
-    const q = opts.q ?? urlQuery;
-    if (q) params.set("q", q);
-    params.set("source", opts.source ?? urlSource);
-    if ((opts.source ?? urlSource) === "spotify") {
-      params.set("type", opts.type ?? urlType);
-    }
-    const m = opts.mood !== undefined ? opts.mood : urlMood;
-    if (isMoodId(m)) params.set("mood", m);
-    return `/search?${params.toString()}`;
-  };
+  }, [urlQuery, fetchYouTube]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = inputQuery.trim();
     if (!trimmed) return;
-    router.push(buildSearchUrl({ q: trimmed }));
-  };
-
-  const handleSourceChange = (nextSource: MediaSource) => {
-    router.push(buildSearchUrl({ source: nextSource }));
-  };
-
-  const handleTabChange = (nextType: TabType) => {
-    router.push(buildSearchUrl({ type: nextType, source: "spotify" }));
+    const params = new URLSearchParams({ q: trimmed });
+    if (isMoodId(urlMood)) params.set("mood", urlMood);
+    router.push(`/search?${params.toString()}`);
   };
 
   const handleMoodChip = (moodId: string) => {
@@ -282,32 +134,11 @@ export function SearchClient() {
     const mood = MOOD_MAP[moodId];
     setActiveMood(mood.id);
     router.push(
-      buildSearchUrl({
-        q: mood.searchQuery,
-        mood: mood.id,
-        type: "track",
-      })
+      `/search?q=${encodeURIComponent(mood.searchQuery)}&mood=${mood.id}`
     );
   };
 
-  const handleLoadMoreSpotify = (sectionType: "track" | "artist" | "album") => {
-    const currentOffset =
-      sectionType === "track"
-        ? tracks?.items.length ?? 0
-        : sectionType === "artist"
-        ? artists?.items.length ?? 0
-        : albums?.items.length ?? 0;
-
-    void fetchSpotify(urlQuery, sectionType, currentOffset, true);
-  };
-
   const activeMoodConfig = isMoodId(urlMood) ? MOOD_MAP[urlMood] : null;
-  const hasAnyResults =
-    urlSource === "youtube"
-      ? ytVideos.length > 0
-      : (tracks?.items.length ?? 0) > 0 ||
-        (artists?.items.length ?? 0) > 0 ||
-        (albums?.items.length ?? 0) > 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -318,18 +149,14 @@ export function SearchClient() {
           className="flex flex-col gap-3 sm:flex-row"
         >
           <label htmlFor="search-page-input" className="sr-only">
-            Search songs, artists, or albums
+            Search songs or music videos on YouTube
           </label>
           <input
             id="search-page-input"
             type="search"
             value={inputQuery}
             onChange={(e) => setInputQuery(e.target.value)}
-            placeholder={
-              urlSource === "youtube"
-                ? "Search songs & music videos on YouTube..."
-                : "Search songs, artists, or albums on Spotify..."
-            }
+            placeholder="Search songs or music videos on YouTube..."
             className="flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-2.5 text-sm text-white placeholder-zinc-400 focus:border-zinc-400 focus:outline-none sm:text-base"
           />
           <button
@@ -344,79 +171,19 @@ export function SearchClient() {
           </button>
         </form>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div
-              className="inline-flex rounded-full border border-zinc-800 bg-zinc-950 p-0.5"
-              role="group"
-              aria-label="Music source"
-            >
-              {(
-                [
-                  { id: "youtube", label: "YouTube" },
-                  { id: "spotify", label: "Spotify" },
-                ] as const
-              ).map((src) => {
-                const selected = urlSource === src.id;
-                return (
-                  <button
-                    key={src.id}
-                    type="button"
-                    onClick={() => handleSourceChange(src.id)}
-                    className={`rounded-full px-3.5 py-1 text-xs font-semibold transition sm:text-sm ${
-                      selected
-                        ? "text-zinc-950"
-                        : "text-zinc-300 hover:text-white"
-                    }`}
-                    style={
-                      selected
-                        ? {
-                            backgroundColor: "var(--mood-accent)",
-                            color: "var(--mood-accent-text)",
-                          }
-                        : undefined
-                    }
-                  >
-                    {src.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {urlSource === "spotify" && (
-              <div
-                className="flex flex-wrap gap-1.5"
-                role="tablist"
-                aria-label="Result type"
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-xs text-zinc-400">Quick moods:</span>
+            {MOODS.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => handleMoodChip(m.id)}
+                className="rounded-full border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-xs text-zinc-300 transition hover:border-zinc-600 hover:text-white"
               >
-                {(
-                  [
-                    { id: "all", label: "All" },
-                    { id: "track", label: "Songs" },
-                    { id: "artist", label: "Artists" },
-                    { id: "album", label: "Albums" },
-                  ] as const
-                ).map((tab) => {
-                  const selected = urlType === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => handleTabChange(tab.id)}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition sm:text-sm ${
-                        selected
-                          ? "bg-zinc-200 text-zinc-950"
-                          : "border border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-zinc-600"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+                {m.emoji} {m.label}
+              </button>
+            ))}
           </div>
 
           {activeMoodConfig && (
@@ -426,26 +193,12 @@ export function SearchClient() {
             </span>
           )}
         </div>
-
-        <div className="flex flex-wrap items-center gap-1.5 pt-1">
-          <span className="mr-1 text-xs text-zinc-400">Quick moods:</span>
-          {MOODS.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => handleMoodChip(m.id)}
-              className="rounded-full border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-xs text-zinc-300 transition hover:border-zinc-600 hover:text-white"
-            >
-              {m.emoji} {m.label}
-            </button>
-          ))}
-        </div>
       </section>
 
       {!urlQuery.trim() && !loading && (
         <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 p-10 text-center">
           <h1 className="text-xl font-semibold text-white">
-            Search music on {urlSource === "youtube" ? "YouTube" : "Spotify"}
+            Search music on YouTube
           </h1>
           <p className="mt-2 text-sm text-zinc-400">
             Enter a song, artist, or mood above to start listening and saving to
@@ -479,14 +232,13 @@ export function SearchClient() {
           className="rounded-2xl border border-red-500/40 bg-red-950/30 p-6 text-sm text-red-200"
         >
           <p className="font-semibold text-red-100">
-            Could not load {urlSource === "youtube" ? "YouTube" : "Spotify"}{" "}
-            results
+            Could not load YouTube results
           </p>
           <p className="mt-1 text-red-200/90">{error}</p>
         </div>
       )}
 
-      {!loading && !error && urlQuery.trim() && !hasAnyResults && (
+      {!loading && !error && urlQuery.trim() && videos.length === 0 && (
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-10 text-center">
           <p className="text-lg font-semibold text-white">
             No results found for &ldquo;{urlQuery}&rdquo;
@@ -497,20 +249,20 @@ export function SearchClient() {
         </div>
       )}
 
-      {!loading && !error && urlSource === "youtube" && ytVideos.length > 0 && (
+      {!loading && !error && videos.length > 0 && (
         <section aria-labelledby="yt-heading" className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h2 id="yt-heading" className="text-xl font-bold text-white">
               YouTube Music
             </h2>
             <span className="text-xs text-zinc-400">
-              Showing {ytVideos.length}
-              {ytTotal > 0 ? ` of ~${ytTotal.toLocaleString()}` : ""}
+              Showing {videos.length}
+              {totalResults > 0 ? ` of ~${totalResults.toLocaleString()}` : ""}
             </span>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {ytVideos.map((video) => {
+            {videos.map((video) => {
               const isPlaying = currentMedia?.uri === video.uri;
               return (
                 <article
@@ -521,7 +273,6 @@ export function SearchClient() {
                     <CoverImage
                       src={video.imageUrl}
                       alt={`${video.name} thumbnail`}
-                      aspect="aspect-video"
                     />
                     <div className="min-w-0">
                       <h3 className="line-clamp-2 text-base font-semibold text-white">
@@ -578,322 +329,22 @@ export function SearchClient() {
             })}
           </div>
 
-          {ytNextToken && (
+          {nextPageToken && (
             <div className="flex justify-center pt-2">
               <button
                 type="button"
-                disabled={loadingMore === "youtube"}
-                onClick={() => void fetchYouTube(urlQuery, ytNextToken, true)}
+                disabled={loadingMore}
+                onClick={() =>
+                  void fetchYouTube(urlQuery, nextPageToken, true)
+                }
                 className="rounded-full border border-zinc-700 bg-zinc-900 px-6 py-2 text-sm font-medium text-white transition hover:border-zinc-500 disabled:opacity-50"
               >
-                {loadingMore === "youtube"
-                  ? "Loading..."
-                  : "Load more songs (10)"}
+                {loadingMore ? "Loading..." : "Load more songs (10)"}
               </button>
             </div>
           )}
         </section>
       )}
-
-      {!loading &&
-        !error &&
-        urlSource === "spotify" &&
-        tracks &&
-        tracks.items.length > 0 && (
-          <section
-            aria-labelledby="songs-heading"
-            className="flex flex-col gap-4"
-          >
-            <div className="flex items-center justify-between">
-              <h2 id="songs-heading" className="text-xl font-bold text-white">
-                Songs
-              </h2>
-              <span className="text-xs text-zinc-400">
-                Showing {tracks.items.length} of {tracks.total}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {tracks.items.map((track) => {
-                const isPlaying = currentMedia?.uri === track.uri;
-                return (
-                  <article
-                    key={track.id}
-                    className="flex flex-col justify-between gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 transition hover:border-zinc-700"
-                  >
-                    <div className="flex flex-col gap-3">
-                      <CoverImage
-                        src={track.imageUrl}
-                        alt={`${track.name} album cover`}
-                      />
-                      <div className="min-w-0">
-                        <h3 className="truncate text-base font-semibold text-white">
-                          {track.name}
-                        </h3>
-                        <p className="truncate text-sm text-zinc-400">
-                          {track.artistNames}
-                        </p>
-                        <p className="mt-0.5 truncate text-xs text-zinc-500">
-                          {track.albumName}
-                          {track.durationMs > 0
-                            ? ` · ${formatDuration(track.durationMs)}`
-                            : ""}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          playMedia({
-                            uri: track.uri,
-                            source: "spotify",
-                            title: track.name,
-                            subtitle: track.artistNames,
-                            imageUrl: track.imageUrl,
-                            spotifyUrl: track.spotifyUrl,
-                            type: "track",
-                          })
-                        }
-                        className="rounded-full px-3.5 py-1.5 text-xs font-semibold transition hover:opacity-90"
-                        style={{
-                          backgroundColor: "var(--mood-accent)",
-                          color: "var(--mood-accent-text)",
-                        }}
-                      >
-                        {isPlaying ? "Playing" : "Play"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          openAddToPlaylistModal(toSavedTrack(track))
-                        }
-                        className="rounded-full border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-zinc-500 hover:bg-zinc-800"
-                      >
-                        Add to playlist
-                      </button>
-                      <a
-                        href={track.spotifyUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="ml-auto text-xs font-medium text-zinc-400 underline underline-offset-4 hover:text-[#1DB954]"
-                      >
-                        Open in Spotify
-                      </a>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-
-            {tracks.hasMore && (
-              <div className="flex justify-center pt-2">
-                <button
-                  type="button"
-                  disabled={loadingMore === "track"}
-                  onClick={() => handleLoadMoreSpotify("track")}
-                  className="rounded-full border border-zinc-700 bg-zinc-900 px-6 py-2 text-sm font-medium text-white transition hover:border-zinc-500 disabled:opacity-50"
-                >
-                  {loadingMore === "track"
-                    ? "Loading..."
-                    : "Load more songs (10)"}
-                </button>
-              </div>
-            )}
-          </section>
-        )}
-
-      {!loading &&
-        !error &&
-        urlSource === "spotify" &&
-        artists &&
-        artists.items.length > 0 && (
-          <section
-            aria-labelledby="artists-heading"
-            className="flex flex-col gap-4"
-          >
-            <div className="flex items-center justify-between">
-              <h2 id="artists-heading" className="text-xl font-bold text-white">
-                Artists
-              </h2>
-              <span className="text-xs text-zinc-400">
-                Showing {artists.items.length} of {artists.total}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {artists.items.map((artist) => (
-                <article
-                  key={artist.id}
-                  className="flex flex-col justify-between gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 transition hover:border-zinc-700"
-                >
-                  <div className="flex flex-col gap-3">
-                    <CoverImage
-                      src={artist.imageUrl}
-                      alt={`${artist.name} photo`}
-                      rounded="rounded-full"
-                    />
-                    <div className="min-w-0">
-                      <h3 className="truncate text-base font-semibold text-white">
-                        {artist.name}
-                      </h3>
-                      <p className="truncate text-xs text-zinc-400">
-                        {artist.genres.length > 0
-                          ? artist.genres.join(" · ")
-                          : "Artist on Spotify"}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        playMedia({
-                          uri: artist.uri,
-                          source: "spotify",
-                          title: artist.name,
-                          subtitle: "Artist",
-                          imageUrl: artist.imageUrl,
-                          spotifyUrl: artist.spotifyUrl,
-                          type: "artist",
-                        })
-                      }
-                      className="rounded-full px-3.5 py-1.5 text-xs font-semibold transition hover:opacity-90"
-                      style={{
-                        backgroundColor: "var(--mood-accent)",
-                        color: "var(--mood-accent-text)",
-                      }}
-                    >
-                      Play
-                    </button>
-                    <a
-                      href={artist.spotifyUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ml-auto text-xs font-medium text-zinc-400 underline underline-offset-4 hover:text-[#1DB954]"
-                    >
-                      Open in Spotify
-                    </a>
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            {artists.hasMore && (
-              <div className="flex justify-center pt-2">
-                <button
-                  type="button"
-                  disabled={loadingMore === "artist"}
-                  onClick={() => handleLoadMoreSpotify("artist")}
-                  className="rounded-full border border-zinc-700 bg-zinc-900 px-6 py-2 text-sm font-medium text-white transition hover:border-zinc-500 disabled:opacity-50"
-                >
-                  {loadingMore === "artist"
-                    ? "Loading..."
-                    : "Load more artists (10)"}
-                </button>
-              </div>
-            )}
-          </section>
-        )}
-
-      {!loading &&
-        !error &&
-        urlSource === "spotify" &&
-        albums &&
-        albums.items.length > 0 && (
-          <section
-            aria-labelledby="albums-heading"
-            className="flex flex-col gap-4"
-          >
-            <div className="flex items-center justify-between">
-              <h2 id="albums-heading" className="text-xl font-bold text-white">
-                Albums
-              </h2>
-              <span className="text-xs text-zinc-400">
-                Showing {albums.items.length} of {albums.total}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {albums.items.map((album) => (
-                <article
-                  key={album.id}
-                  className="flex flex-col justify-between gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 transition hover:border-zinc-700"
-                >
-                  <div className="flex flex-col gap-3">
-                    <CoverImage
-                      src={album.imageUrl}
-                      alt={`${album.name} album cover`}
-                    />
-                    <div className="min-w-0">
-                      <h3 className="truncate text-base font-semibold text-white">
-                        {album.name}
-                      </h3>
-                      <p className="truncate text-sm text-zinc-400">
-                        {album.artists}
-                      </p>
-                      <p className="mt-0.5 text-xs text-zinc-500">
-                        {album.releaseYear || "Album"}
-                        {album.totalTracks > 0
-                          ? ` · ${album.totalTracks} tracks`
-                          : ""}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        playMedia({
-                          uri: album.uri,
-                          source: "spotify",
-                          title: album.name,
-                          subtitle: album.artists,
-                          imageUrl: album.imageUrl,
-                          spotifyUrl: album.spotifyUrl,
-                          type: "album",
-                        })
-                      }
-                      className="rounded-full px-3.5 py-1.5 text-xs font-semibold transition hover:opacity-90"
-                      style={{
-                        backgroundColor: "var(--mood-accent)",
-                        color: "var(--mood-accent-text)",
-                      }}
-                    >
-                      Play
-                    </button>
-                    <a
-                      href={album.spotifyUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ml-auto text-xs font-medium text-zinc-400 underline underline-offset-4 hover:text-[#1DB954]"
-                    >
-                      Open in Spotify
-                    </a>
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            {albums.hasMore && (
-              <div className="flex justify-center pt-2">
-                <button
-                  type="button"
-                  disabled={loadingMore === "album"}
-                  onClick={() => handleLoadMoreSpotify("album")}
-                  className="rounded-full border border-zinc-700 bg-zinc-900 px-6 py-2 text-sm font-medium text-white transition hover:border-zinc-500 disabled:opacity-50"
-                >
-                  {loadingMore === "album"
-                    ? "Loading..."
-                    : "Load more albums (10)"}
-                </button>
-              </div>
-            )}
-          </section>
-        )}
     </div>
   );
 }
