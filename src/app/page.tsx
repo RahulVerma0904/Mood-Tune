@@ -5,26 +5,27 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { MOODS } from "@/lib/moods";
 import { useMoodTunes } from "@/context/MoodTunesContext";
-import { MoodConfig } from "@/lib/types";
+import { MediaSource, MoodConfig } from "@/lib/types";
 import { Hero3DScene } from "@/components/Hero3DScene";
 
 export default function HomePage() {
   const router = useRouter();
   const { setActiveMood, activeMood } = useMoodTunes();
   const [query, setQuery] = useState("");
+  const [source, setSource] = useState<MediaSource>("youtube");
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = query.trim();
     if (!trimmed) return;
     setActiveMood(null);
-    router.push(`/search?q=${encodeURIComponent(trimmed)}&source=youtube`);
+    router.push(`/search?q=${encodeURIComponent(trimmed)}&source=${source}`);
   };
 
   const handleMoodClick = (mood: MoodConfig) => {
     setActiveMood(mood.id);
     router.push(
-      `/search?q=${encodeURIComponent(mood.searchQuery)}&mood=${mood.id}&source=youtube`
+      `/search?q=${encodeURIComponent(mood.searchQuery)}&mood=${mood.id}&source=${source}`
     );
   };
 
@@ -71,6 +72,43 @@ export default function HomePage() {
               Search
             </button>
           </form>
+
+          <div
+            className="mt-3 inline-flex items-center gap-1 rounded-full border border-zinc-700/60 p-0.5"
+            role="group"
+            aria-label="Music source"
+          >
+            {(
+              [
+                { id: "youtube", label: "YouTube" },
+                { id: "spotify", label: "Spotify" },
+              ] as const
+            ).map((item) => {
+              const selected = source === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSource(item.id)}
+                  className={`rounded-full px-3.5 py-1 text-xs font-semibold transition ${
+                    selected
+                      ? "text-zinc-950"
+                      : "text-zinc-300 hover:text-white"
+                  }`}
+                  style={
+                    selected
+                      ? {
+                          backgroundColor: "var(--mood-accent)",
+                          color: "var(--mood-accent-text)",
+                        }
+                      : undefined
+                  }
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 
