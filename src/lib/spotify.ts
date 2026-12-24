@@ -28,6 +28,7 @@ export class SpotifyApiError extends Error {
     public readonly code:
       | "MISSING_CREDENTIALS"
       | "INVALID_CREDENTIALS"
+      | "PREMIUM_REQUIRED"
       | "RATE_LIMITED"
       | "UPSTREAM_ERROR"
   ) {
@@ -71,6 +72,16 @@ async function getSpotifyAccessToken(): Promise<string> {
     body: new URLSearchParams({ grant_type: "client_credentials" }),
     cache: "no-store",
   });
+
+  if (response.status === 403) {
+    const detail = (await response.text().catch(() => "")).trim();
+    throw new SpotifyApiError(
+      detail ||
+        "Spotify rejected this request (HTTP 403). Development Mode apps require an active Spotify Premium subscription on the app owner's account.",
+      403,
+      "PREMIUM_REQUIRED"
+    );
+  }
 
   if (!response.ok) {
     cachedToken = null;
@@ -281,6 +292,16 @@ export async function searchSpotify(params: {
       "Spotify rate limit reached. Please wait a moment and try again.",
       429,
       "RATE_LIMITED"
+    );
+  }
+
+  if (response.status === 403) {
+    const detail = (await response.text().catch(() => "")).trim();
+    throw new SpotifyApiError(
+      detail ||
+        "Spotify rejected this request (HTTP 403). Development Mode apps require an active Spotify Premium subscription on the app owner's account.",
+      403,
+      "PREMIUM_REQUIRED"
     );
   }
 
