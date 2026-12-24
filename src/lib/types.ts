@@ -1,3 +1,5 @@
+export type MediaSource = "spotify" | "youtube";
+
 export type MoodId = "happy" | "sad" | "romantic" | "gym";
 
 export interface MoodConfig {
@@ -58,13 +60,31 @@ export interface SearchApiResponse {
   albums?: SearchSectionResult<AlbumItem>;
 }
 
+export interface YouTubeVideoItem {
+  id: string;
+  uri: string;
+  name: string;
+  channelTitle: string;
+  publishedAt: string;
+  imageUrl: string | null;
+  youtubeUrl: string;
+}
+
+export interface YouTubeSearchResponse {
+  query: string;
+  items: YouTubeVideoItem[];
+  nextPageToken: string | null;
+  totalResults: number;
+}
+
 /**
  * Minimal track metadata stored in localStorage for user playlists.
- * Stores only the Spotify track ID and basic display details.
+ * Stores only the track/video ID and basic display details.
  */
 export interface SavedTrack {
   id: string;
   uri: string;
+  source?: MediaSource;
   name: string;
   artistNames: string;
   albumName: string;
@@ -84,9 +104,10 @@ export interface Playlist {
 
 export interface PlayableMedia {
   uri: string;
+  source?: MediaSource;
   title: string;
   subtitle: string;
   imageUrl: string | null;
   spotifyUrl: string;
-  type: "track" | "artist" | "album";
+  type: "track" | "artist" | "album" | "video";
 }

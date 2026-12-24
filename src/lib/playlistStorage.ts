@@ -1,4 +1,10 @@
-import type { MoodId, Playlist, SavedTrack, TrackItem } from "./types";
+import type {
+  MoodId,
+  Playlist,
+  SavedTrack,
+  TrackItem,
+  YouTubeVideoItem,
+} from "./types";
 
 const VALID_MOOD_IDS = new Set<string>([
   "happy",
@@ -13,12 +19,27 @@ export function toSavedTrack(track: TrackItem): SavedTrack {
   return {
     id: track.id,
     uri: track.uri,
+    source: "spotify",
     name: track.name,
     artistNames: track.artistNames,
     albumName: track.albumName,
     imageUrl: track.imageUrl,
     spotifyUrl: track.spotifyUrl,
     durationMs: track.durationMs,
+  };
+}
+
+export function youtubeToSavedTrack(video: YouTubeVideoItem): SavedTrack {
+  return {
+    id: video.id,
+    uri: video.uri,
+    source: "youtube",
+    name: video.name,
+    artistNames: video.channelTitle,
+    albumName: "YouTube Music",
+    imageUrl: video.imageUrl,
+    spotifyUrl: video.youtubeUrl,
+    durationMs: 0,
   };
 }
 
