@@ -6,6 +6,7 @@ import {
   formatDuration,
   reorderList,
   toSavedTrack,
+  youtubeToSavedTrack,
 } from "../playlistStorage.ts";
 
 test("MOODS contains all 4 required moods", () => {
@@ -52,10 +53,28 @@ test("toSavedTrack stores only minimal track metadata", () => {
     "id",
     "imageUrl",
     "name",
+    "source",
     "spotifyUrl",
     "uri",
   ]);
   assert.equal(saved.id, "123");
+  assert.equal(saved.source, "spotify");
+});
+
+test("youtubeToSavedTrack stores minimal YouTube track metadata", () => {
+  const saved = youtubeToSavedTrack({
+    id: "dQw4w9WgXcQ",
+    uri: "youtube:video:dQw4w9WgXcQ",
+    name: "Test Video",
+    channelTitle: "Test Channel",
+    publishedAt: "2020-01-01T00:00:00Z",
+    imageUrl: "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+    youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  });
+
+  assert.equal(saved.source, "youtube");
+  assert.equal(saved.uri, "youtube:video:dQw4w9WgXcQ");
+  assert.equal(saved.artistNames, "Test Channel");
 });
 
 test("formatDuration formats milliseconds as m:ss", () => {
